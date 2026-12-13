@@ -9,6 +9,7 @@ import { actAddBracing, actAddLoad, actBuildFrame, actModifySection, actResizeSu
 import { profileOf, stampSpec, takePrepNotes } from '../codes'
 import type { BuildingSpec } from '../engine'
 import { t } from '../i18n'
+import { errHtml } from '../mapi/errors'
 import { S, notify } from '../state/store'
 import { addMsg, addPlanMsg, draw3D, previewSpec, renderModelState, tab, thinking } from '../state/ui'
 import { parseCommand } from './parse'
@@ -38,7 +39,7 @@ export async function handleLocal(txt: string): Promise<void> {
         S.model = { ...S.model, nodes: [], cols: [], beams: [], links: [] }
         resetStage()
         renderModelState(); th.remove(); addMsg('bot', t('clear_chat_model'))
-      } catch (e: any) { th.remove(); addMsg('bot', t('err', e.message)) }
+      } catch (e: any) { th.remove(); addMsg('bot', t('err', errHtml(e))) }
       return
     }
     case 'analyze': {
@@ -46,7 +47,7 @@ export async function handleLocal(txt: string): Promise<void> {
       try {
         await actAnalyze(); th.remove()
         addMsg('bot', resultBrief()); tab('resP')
-      } catch (e: any) { th.remove(); addMsg('bot', t('err', e.message)) }
+      } catch (e: any) { th.remove(); addMsg('bot', t('err', errHtml(e))) }
       return
     }
     case 'dynamic': {
@@ -54,7 +55,7 @@ export async function handleLocal(txt: string): Promise<void> {
       try {
         const msg = await actDynamic({ rs: cmd.rs }); th.remove()
         addMsg('bot', msg); tab('logP')
-      } catch (e: any) { th.remove(); addMsg('bot', t('err', e.message)) }
+      } catch (e: any) { th.remove(); addMsg('bot', t('err', errHtml(e))) }
       return
     }
     case 'result': {
@@ -73,7 +74,7 @@ export async function handleLocal(txt: string): Promise<void> {
       try {
         const msg = await actReview(); th.remove()
         addMsg('bot', msg); if (S.review) tab('resP')
-      } catch (e: any) { th.remove(); addMsg('bot', t('err', e.message)) }
+      } catch (e: any) { th.remove(); addMsg('bot', t('err', errHtml(e))) }
       return
     }
     case 'modify_section':
@@ -90,7 +91,7 @@ export async function handleLocal(txt: string): Promise<void> {
         else msg = await actAddBracing(cmd.building, cmd.floors || [S.model.spec!.stories])
         th.remove()
         addMsg('bot', t('edit_done', msg))
-      } catch (e: any) { th.remove(); addMsg('bot', t('err', e.message)) }
+      } catch (e: any) { th.remove(); addMsg('bot', t('err', errHtml(e))) }
       return
     }
     case 'release_notes':
@@ -140,5 +141,5 @@ export async function confirmBuild(p: BuildingSpec, buildId: number): Promise<vo
     if (wm) msg += `<br><span class="[color:var(--cyan)]!">🌬 ${t('wind')}: Vx=${Math.round(wm.Vx)} · Vy=${Math.round(wm.Vy)} kN (WX·WY, ${prof.comboRefs.wind})</span>`
     if (S.model.walls && S.model.walls.length) msg += `<br><span class="[color:var(--cyan)]!">🧱 ${t('shear_wall_core')}: ${S.model.walls.length} ${t('panels_plate')}</span>`
     addMsg('bot', msg)
-  } catch (e: any) { th.remove(); addMsg('bot', t('build_fail', e.message)) }
+  } catch (e: any) { th.remove(); addMsg('bot', t('build_fail', errHtml(e))) }
 }

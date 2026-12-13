@@ -1,4 +1,5 @@
 /* 세션 액션 — 전송·언어·공급자·연결 테스트·대화 초기화 (바닐라 SEND / SETTINGS / I18N APPLY) */
+import { errHtml } from '../mapi/errors'
 import { escapeHtml, htmlLang, t } from '../i18n'
 import { LANGS, type Lang } from '../i18n/types'
 import { verifyConn } from '../mapi/client'
@@ -17,7 +18,7 @@ export async function send(txt: string): Promise<void> {
   try {
     if (llmActive()) await handleLLM(txt); else await handleLocal(txt)
   } catch (e: any) {
-    console.error(e); addMsg('bot', t('err', (e && e.message) || String(e)))
+    console.error(e); addMsg('bot', t('err', errHtml(e)))
   } finally {
     S.busy = false; notify()
   }

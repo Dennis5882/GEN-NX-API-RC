@@ -5,6 +5,7 @@
 ════════════════════════════════════════════════════════════ */
 import { MidasAPIError, MidasClient, type JsonObject } from 'midas-nx'
 import { escapeHtml, tl } from '../i18n'
+import { MapiError } from './errors'
 import { S } from '../state/store'
 import { log } from '../state/ui'
 
@@ -53,7 +54,7 @@ export async function mapi<T = any>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', p
   } catch (e) {
     const m = apiErrorMessage(e)
     log(tl('fail', escapeHtml(m)), 'err', true)   // 서버 메시지만 이스케이프 — 앱의 '실패' 강조 태그는 HTML 로 표시
-    throw new Error(m)
+    throw new MapiError(m)
   }
 }
 

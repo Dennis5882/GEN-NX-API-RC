@@ -77,6 +77,7 @@ export const messages = {
   pe_req_ok: '所有必填項目皆已輸入',
   story_data_forced_walls: '模型含牆（核心或承重牆），已開啟 Story Data——Gen NX 2027 在沒有樓層資料時不分析牆單元。',
   story_data_walls_tip: '模型含牆（核心或承重牆）時必須使用 Story Data（Gen NX 2027 在沒有樓層資料時不分析牆模型）。',
+  story_data_walls_failed: '含牆（核心或承重牆）的模型需要樓層資料才能分析，但寫入樓層資料失敗，已停止建立：',
   stage_nav: '作業階段',
   stage_pre: '前處理',
   stage_solve: '求解',

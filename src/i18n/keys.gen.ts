@@ -517,6 +517,7 @@ export type I18nKey =
   | 'story_data_db_stor'
   | 'story_data_forced_walls'
   | 'story_data_skipped'
+  | 'story_data_walls_failed'
   | 'story_data_walls_tip'
   | 'story_floor_diaphragm_db_s'
   | 'story_register_accidental_'

@@ -2,6 +2,7 @@
    모델 생성·편집 액션 — 바닐라 ACTIONS 섹션 1:1 이전.
    엔진(RC.*)은 순수 계산, 여기서 MAPI 전송 + S.model 갱신 + 로그.
 ════════════════════════════════════════════════════════════ */
+import { MapiError } from '../mapi/errors'
 import { runPre } from '../state/stageRun'
 import { profileOf } from '../codes'
 import { slabLoad, slabThk } from '../codes/selfweight'
@@ -467,6 +468,8 @@ async function buildFrameImpl(p: BuildingSpec, clear = true): Promise<any> {
      ope/STOR(putStoryCalc)는 해석 후 actAnalyze에서 호출(해석 전 호출 시 [SS] no-result 알림 발생). */
   if (p.storyData !== false) {
     try { await putStoryData({ ...p, diaphragmMethod: diaMethod as any }, f) } catch (e: any) {
+      /* Gen NX 2027: 벽 모델은 Story 정보 없이 해석 거부 → 건너뛰지 말고 생성 실패로 알림(MapiError 면 서버 문구, 표시 때 이스케이프) */
+      if ((f.walls || []).length) throw new MapiError(t('story_data_walls_failed') + (e?.message || e))
       log('⚠ ' + t('story_data_skipped') + (e.message || e), 'err')
     }
   }

@@ -1,4 +1,5 @@
 /* 해석·결과 회수·동적해석 — 바닐라 1:1 이전 */
+import { MapiError } from '../mapi/errors'
 import { runSolve, solveDone, solveFail } from '../state/stageRun'
 import { profileOf } from '../codes'
 import { eigvPayload, pickModalPeriods, splcPayload } from '../engine'
@@ -27,7 +28,7 @@ async function runAnalysis(): Promise<void> {
   const analRes = await mapi('POST', '/doc/anal', {})
   /* doc/anal 은 거부 시 HTTP 200 + message 로 회신(에러필드 아님) → 메시지 직접 점검 */
   const analMsg = String((analRes && analRes.message) || '')
-  if (NOT_ALLOWED.test(analMsg)) throw new Error(t('analysis_refused') + analMsg)
+  if (NOT_ALLOWED.test(analMsg)) throw new MapiError(t('analysis_refused') + analMsg)   // 서버 문구 포함 → 표시 때 이스케이프
   log(tl('analDone'), 'ok')
 }
 
