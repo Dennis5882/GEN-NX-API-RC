@@ -46,6 +46,14 @@
       gap: 1px;
     }
   }
+  /* 휴대폰: 대화·작업 화면 중 하나만 전체 높이로 (하단 전환 버튼) */
+  @media (max-width: 640px) {
+    main {
+      grid-template-rows: 1fr;
+      gap: 0;
+    }
+    /* 숨김은 ui-chat·ui-right 유틸리티 안(유틸리티 레이어가 base 보다 우선) */
+  }
   @keyframes rise {
     from {
       opacity: 0;

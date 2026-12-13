@@ -112,7 +112,7 @@ export function Chat({ guideCollapsed, onOpenGuide }: { guideCollapsed: boolean;
 
   return (
     <div className={uiClass(`chat-inner${guideCollapsed ? ' g-closed' : ''}`)}>
-      <Button variant="native" size="plain" className={uiClass(cn("guide-open", guideCollapsed ? 'block!' : 'hidden!'))}
+      <Button variant="native" size="plain" className={uiClass(cn("guide-open", guideCollapsed ? 'block! max-[960px]:hidden!' : 'hidden!'))}
         onClick={onOpenGuide} title={t('guide_open')}>{t('guide_open_txt')}</Button>
       <div className={uiClass("msgs")} ref={msgsRef}>
         {s.msgs.map(m => <Message key={m.id} m={m} />)}

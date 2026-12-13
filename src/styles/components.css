@@ -39,6 +39,11 @@
   display: flex;
   flex-direction: row;
   overflow: hidden;
+  @media (max-width: 640px) {
+    main.mv-work > & {
+      display: none;
+    }
+  }
 }
 @utility ui-chat-inner {
   flex: 1;
@@ -583,6 +588,10 @@
     padding: 3px 9px;
     border-radius: 6px;
     border: 1px solid var(--border);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
   & .tag.llm {
     color: var(--violet);
@@ -930,6 +939,11 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  @media (max-width: 640px) {
+    main.mv-chat > & {
+      display: none;
+    }
+  }
 }
 @utility ui-tabbar {
   display: flex;
@@ -1131,6 +1145,7 @@
   }
 }
 @utility ui-btn {
+  white-space: nowrap;
   padding: 9px 16px;
   border-radius: 8px;
   font-family: "IBM Plex Mono", var(--cjk);

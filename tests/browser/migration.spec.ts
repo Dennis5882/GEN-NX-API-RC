@@ -101,11 +101,15 @@ for (const theme of ['navy', 'cyber', 'light']) {
               : 'rgb(0, 0, 0)',
         )
         expect(layout.overflow).toBe(false)
-        expect(layout.chat.height).toBeGreaterThan(100)
-        expect(layout.right.height).toBeGreaterThan(100)
-        if (width === 390)
-          expect(layout.right.y).toBeGreaterThanOrEqual(layout.chat.bottom)
-        else expect(layout.right.x).toBeGreaterThanOrEqual(layout.chat.right)
+        if (width === 390) {
+          // 휴대폰: 대화 화면만 전체 높이, 작업 화면은 하단 전환 버튼으로
+          expect(layout.chat.height).toBeGreaterThan(600)
+          expect(layout.right.height).toBe(0)
+        } else {
+          expect(layout.chat.height).toBeGreaterThan(100)
+          expect(layout.right.height).toBeGreaterThan(100)
+          expect(layout.right.x).toBeGreaterThanOrEqual(layout.chat.right)
+        }
         await page.screenshot({
           path: info.outputPath('screen.png'),
           fullPage: true,
@@ -205,6 +209,13 @@ for (const width of [1440, 390]) {
     expect(nativeControls.arrows).toHaveLength(4)
     for (const arrow of nativeControls.arrows)
       expect(arrow).toEqual(nativeControls.reference)
+    if (width === 390) {
+      // 대화 화면에서 3D 미리보기가 열렸으므로 작업 화면 버튼에 새 내용 표시 → 눌러서 이동
+      const sw = page.getByRole('navigation', { name: 'Switch view' })
+      await expect(sw.getByLabel('New content')).toBeVisible()
+      await sw.getByRole('button', { name: 'Workspace' }).click()
+      await expect(sw.getByLabel('New content')).toHaveCount(0)
+    }
     await expect(page.locator('#viewP')).toBeVisible()
     await expect(page.locator('#viewP')).toHaveCSS('display', 'flex')
     await expect(page.locator('#plot .plot-container')).toBeVisible({
@@ -280,8 +291,46 @@ test('stage bar shows three stages, starts not-run and switches panels', async (
 test('stage bar fits the 390px layout without horizontal page scroll', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/ko/')
+  await page.getByRole('navigation', { name: '화면 전환' }).getByRole('button', { name: '작업 화면' }).click()
   await expect(page.getByRole('navigation', { name: '작업 단계' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
+})
+
+test('phone shows chat and workspace one at a time with a bottom switch', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/ko/')
+  const sw = page.getByRole('navigation', { name: '화면 전환' })
+  const chat = page.locator('main > section.chat'), right = page.locator('main > section.right')
+  await expect(sw).toBeVisible()
+  await expect(chat).toBeVisible()
+  await expect(right).toBeHidden()
+  // 대화 화면에서 3D 미리보기가 열리면 작업 화면 버튼에 표시
+  await page.locator('.composer textarea').fill('사무 10층 만들어줘')
+  await page.locator('.composer textarea').press('Enter')
+  await expect(page.locator('.plan-editor, .confirm-row').first()).toBeVisible()
+  const chatBox = await chat.boundingBox()
+  expect(chatBox!.height).toBeGreaterThan(600)
+  await sw.getByRole('button', { name: '작업 화면' }).click()
+  await expect(chat).toBeHidden()
+  await expect(right).toBeVisible()
+  await expect(page.getByRole('tab', { name: '◈ 3D 미리보기' })).toBeVisible()
+  await sw.getByRole('button', { name: '대화' }).click()
+  await expect(chat).toBeVisible()
+})
+
+test('tablet landscape starts with the menu collapsed and plan buttons on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await page.goto('/ko/')
+  await expect(page.getByRole('navigation', { name: '화면 전환' })).toBeHidden()
+  await expect(page.locator('aside.guide')).toHaveClass(/collapsed/)
+  await page.locator('.composer textarea').fill('사무 10층 만들어줘')
+  await page.locator('.composer textarea').press('Enter')
+  const row = page.locator('.confirm-row').first()
+  await expect(row).toBeVisible()
+  for (const b of await row.locator('button').all()) {
+    const h = (await b.boundingBox())!.height
+    expect(h).toBeLessThan(48)
+  }
 })
 
 test('turning on a shear-wall core locks Story Data on (Gen NX 2027 needs it for walls)', async ({ page }) => {

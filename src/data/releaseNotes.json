@@ -1,4 +1,26 @@
 {
+  "v3_16_2": {
+    "ko": [
+      "휴대폰에서 대화와 작업 화면(3D·결과)을 위아래로 나누지 않고, 아래쪽 '대화 | 작업 화면' 버튼으로 한 화면씩 크게 봅니다. 대화 중에 3D 미리보기나 결과가 바뀌면 '작업 화면' 버튼에 점이 표시됩니다.",
+      "패드 가로(1100px 이하)에서는 왼쪽 메뉴를 접은 채로 시작해 대화 칸이 넓어졌고, 계획 카드의 실행·수정·취소 버튼 글자가 세로로 끊기던 문제를 고쳤습니다.",
+      "편집 카드의 스팬 안내 문구에 <b> 태그가 글자 그대로 보이던 문제를 고쳤습니다."
+    ],
+    "en": [
+      "On phones, chat and the workspace (3D, results) are no longer split top and bottom; switch between them full-screen with the 'Chat | Workspace' buttons at the bottom. A dot on 'Workspace' shows when the 3D preview or results change while you are in chat.",
+      "On tablets in landscape (up to 1100 px) the left menu now starts collapsed so the chat column is wider, and the Run / Edit / Cancel buttons on the plan card no longer break into vertical letters.",
+      "Fixed the span hint in the edit card showing raw <b> tags."
+    ],
+    "zh-TW": [
+      "手機上對話與工作畫面（3D、結果）不再上下分割，改用底部「對話 | 工作畫面」按鈕切換全螢幕顯示；在對話中 3D 預覽或結果有變動時，「工作畫面」按鈕會顯示圓點。",
+      "平板橫向（1100px 以下）時左側選單預設收合，對話欄更寬；並修正計畫卡的執行·修改·取消按鈕文字直向斷行的問題。",
+      "修正編輯卡跨距提示直接顯示 <b> 標籤的問題。"
+    ],
+    "zh-CN": [
+      "手机上对话与工作界面（3D、结果）不再上下分割，改用底部“对话 | 工作界面”按钮切换全屏显示；在对话中 3D 预览或结果有变化时，“工作界面”按钮会显示圆点。",
+      "平板横向（1100px 以下）时左侧菜单默认收起，对话栏更宽；并修正计划卡的执行·修改·取消按钮文字竖向断行的问题。",
+      "修正编辑卡跨度提示直接显示 <b> 标签的问题。"
+    ]
+  },
   "v3_16_1": {
     "ko": [
       "코어나 내력벽이 있는 모델은 Story Data 를 자동으로 켭니다. Gen NX 2027 은 층 정보 없이 벽 모델을 해석하지 않아 해석이 실패하던 문제를 막고, 편집 카드에서는 이유와 함께 스위치를 잠급니다.",

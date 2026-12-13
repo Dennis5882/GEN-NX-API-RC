@@ -341,7 +341,7 @@ export function PlanEditor({ base, st, setSt, disabled }: Props) {
         </EditorSection>
 
         <div className={uiClass("pe-tip")}>{t('edit_role_range_height_use')}</div>
-        <div className={uiClass("pe-tip [margin-top:4px]!")} >{t('spanHint')}</div>
+        <div className={uiClass("pe-tip [margin-top:4px]!")} dangerouslySetInnerHTML={{ __html: t('spanHint') }} />
       </div>
     </fieldset>
   )
