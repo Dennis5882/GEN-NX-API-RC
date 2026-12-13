@@ -195,6 +195,7 @@ export function PlanEditor({ base, st, setSt, disabled }: Props) {
 
   const prof = profileOf(base)
   const chk = checkEditor(st, base)
+  const wallsOn = st.core.on || st.bearing.on   // Gen NX 2027: 벽 모델은 Story Data 필수
 
   /* 섹션이 접혔을 때 보이는 한 줄 요약 */
   const onOff = (g: LateralState | undefined, name: string) => (g?.on ? name : '')
@@ -300,9 +301,9 @@ export function PlanEditor({ base, st, setSt, disabled }: Props) {
           </div>
           <div className={uiClass("pe-tip")}>{t('use_above_below_on_a_row_t')}</div>
           <div className={uiClass("[margin-top:10px]!")}>
-            <SwitchRow checked={st.storyData} onChange={v => setSt(s => ({ ...s, storyData: v }))} label={t('auto_create_story_data_db_')} />
+            <SwitchRow checked={st.storyData || wallsOn} disabled={wallsOn} onChange={v => setSt(s => ({ ...s, storyData: v }))} label={t('auto_create_story_data_db_')} />
           </div>
-          <div className={uiClass("pe-tip [opacity:0.75]!")} >{t('fills_the_story_data_table')}</div>
+          <div className={uiClass("pe-tip [opacity:0.75]!")} >{wallsOn ? t('story_data_walls_tip') : t('fills_the_story_data_table')}</div>
           <div className={uiClass("pe-f [margin-top:10px]!")} >
             <label>{t('diaphragm_method')}</label>
             <Segmented label={t('diaphragm_method')} value={st.diaMethod} onChange={v => setSt(s => ({ ...s, diaMethod: v as 'story' | 'rigd' }))}

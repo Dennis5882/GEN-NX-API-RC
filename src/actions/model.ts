@@ -352,6 +352,9 @@ async function buildFrameImpl(p: BuildingSpec, clear = true): Promise<any> {
   if (!S.connected) throw new Error(t('e_notconn'))
   p.walls = resolveWalls(p)   // 코어 + 내력벽 — 층수·경간이 바뀐 스펙(change_spec 등)의 낡은 walls 재생성
   const f = buildFrame(p)
+  /* Gen NX 2027: 벽(WALL) 요소가 있는데 Story 정보가 없으면 해석 거부 'Story information has not been entered'
+     (라이브 2026-12-13, Build 12/07 — 2026 v2.1 은 허용) → 벽이 있으면 Story Data 를 켠다 */
+  if (p.storyData === false && (f.walls || []).length) { p.storyData = true; log('▸ ' + t('story_data_forced_walls'), 'warn') }
   S.review = null
   /* 이전 동적해석 상태 초기화 — 남아 있으면 새 모델 조합이 없는 RSX/RSY 를 참조 (doc/new 가 조합도 지움) */
   S.model.rsCases = undefined

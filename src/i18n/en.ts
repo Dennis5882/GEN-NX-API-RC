@@ -79,6 +79,8 @@ export const messages = {
   pe_on: 'On',
   pe_off: 'Off',
   pe_req_ok: 'All required items are filled in',
+  story_data_forced_walls: 'Story Data was turned on because the model has walls (core or bearing walls) — Gen NX 2027 does not analyse wall elements without story data.',
+  story_data_walls_tip: 'Story Data is required when the model has walls (core or bearing walls): Gen NX 2027 does not analyse wall models without story data.',
   stage_nav: 'Workflow stages',
   stage_pre: 'Pre-processing',
   stage_solve: 'Solver',

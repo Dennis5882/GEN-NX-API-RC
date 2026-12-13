@@ -75,6 +75,8 @@ export const messages = {
   pe_on: '开',
   pe_off: '关',
   pe_req_ok: '所有必填项均已输入',
+  story_data_forced_walls: '模型含墙（核心筒或承重墙），已开启 Story Data——Gen NX 2027 在没有楼层数据时不分析墙单元。',
+  story_data_walls_tip: '模型含墙（核心筒或承重墙）时必须使用 Story Data（Gen NX 2027 在没有楼层数据时不分析墙模型）。',
   stage_nav: '工作阶段',
   stage_pre: '前处理',
   stage_solve: '求解',

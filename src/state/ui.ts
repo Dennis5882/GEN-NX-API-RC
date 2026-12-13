@@ -6,9 +6,10 @@ import type { BuildingSpec } from '../engine/types'
 function nowTs(): string { return new Date().toTimeString().slice(0, 8) }
 const hm = () => new Date().toTimeString().slice(0, 5)
 
-/** 활동 로그. err 는 이스케이프(바닐라 동일), 나머지는 HTML 허용. */
-export function log(msg: string, type: LogType = 'api'): void {
-  S.log.push({ id: nextId(), ts: nowTs(), type, html: type === 'err' ? escapeHtml(msg) : msg })
+/** 활동 로그. err 는 이스케이프(바닐라 동일), 나머지는 HTML 허용.
+    trusted = 호출부가 외부 문자열을 이미 이스케이프한 앱 HTML(예: '실패' 강조) — err 여도 그대로 표시 */
+export function log(msg: string, type: LogType = 'api', trusted = false): void {
+  S.log.push({ id: nextId(), ts: nowTs(), type, html: type === 'err' && !trusted ? escapeHtml(msg) : msg })
   notify()
 }
 

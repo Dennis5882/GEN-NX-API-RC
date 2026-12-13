@@ -4,7 +4,7 @@
    path 가 '/' 로 시작하면 그대로, 아니면 /db/{path}.
 ════════════════════════════════════════════════════════════ */
 import { MidasAPIError, MidasClient, type JsonObject } from 'midas-nx'
-import { tl } from '../i18n'
+import { escapeHtml, tl } from '../i18n'
 import { S } from '../state/store'
 import { log } from '../state/ui'
 
@@ -52,7 +52,7 @@ export async function mapi<T = any>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', p
       { timeout: LONG_CALL.test(ep) ? TIMEOUT_MS : SHORT_TIMEOUT_MS, ...(clear ? { confirm: true } : {}) })) as T
   } catch (e) {
     const m = apiErrorMessage(e)
-    log(tl('fail', m), 'err')
+    log(tl('fail', escapeHtml(m)), 'err', true)   // 서버 메시지만 이스케이프 — 앱의 '실패' 강조 태그는 HTML 로 표시
     throw new Error(m)
   }
 }

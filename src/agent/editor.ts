@@ -186,7 +186,7 @@ export function editorToSpec(st: EditorState, base: BuildingSpec): BuildingSpec 
   }
   const sl = parseFloat(st.slabThk)
   p.slabThk = isNaN(sl) ? slabThk(base) : Math.max(0, sl)
-  p.storyData = st.storyData
+  p.storyData = st.storyData || st.core.on || st.bearing.on   // 벽 모델은 Story Data 필수(Gen NX 2027)
   p.diaphragmMethod = st.diaMethod
   const seis = readLateral(prof.seismic, st.seis)
   const wind = readLateral(prof.wind, st.wind)

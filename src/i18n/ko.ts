@@ -79,6 +79,8 @@ export const messages = {
   pe_on: '켬',
   pe_off: '끔',
   pe_req_ok: '모든 필수 항목이 입력되었습니다',
+  story_data_forced_walls: '벽(코어·내력벽)이 있어 Story Data 를 켰습니다 — Gen NX 2027 은 벽 요소가 있으면 층 정보 없이는 해석하지 않습니다.',
+  story_data_walls_tip: '벽(코어·내력벽)이 있으면 Story Data 가 필요합니다(Gen NX 2027 은 층 정보 없이는 벽 모델을 해석하지 않음).',
   stage_nav: '작업 단계',
   stage_pre: '전처리',
   stage_solve: '솔버',

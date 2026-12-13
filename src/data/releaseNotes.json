@@ -1,4 +1,22 @@
 {
+  "v3_16_1": {
+    "ko": [
+      "코어나 내력벽이 있는 모델은 Story Data 를 자동으로 켭니다. Gen NX 2027 은 층 정보 없이 벽 모델을 해석하지 않아 해석이 실패하던 문제를 막고, 편집 카드에서는 이유와 함께 스위치를 잠급니다.",
+      "활동 로그의 API 실패 표시에 HTML 태그가 글자 그대로 보이던 문제를 고쳤습니다."
+    ],
+    "en": [
+      "Story Data is now turned on automatically for models with a core or bearing walls. Gen NX 2027 does not analyse wall models without story data, so analysis used to fail; the edit card now locks the switch and explains why.",
+      "Fixed API failure entries in the activity log showing raw HTML tags."
+    ],
+    "zh-TW": [
+      "含核心或承重牆的模型會自動開啟 Story Data。Gen NX 2027 在沒有樓層資料時不分析牆模型，先前會導致分析失敗；編輯卡會鎖定該開關並說明原因。",
+      "修正活動紀錄中 API 失敗訊息直接顯示 HTML 標籤的問題。"
+    ],
+    "zh-CN": [
+      "含核心筒或承重墙的模型会自动开启 Story Data。Gen NX 2027 在没有楼层数据时不分析墙模型，此前会导致分析失败；编辑卡会锁定该开关并说明原因。",
+      "修正活动日志中 API 失败信息直接显示 HTML 标签的问题。"
+    ]
+  },
   "v3_16_0": {
     "ko": [
       "오른쪽 패널 위에 전처리 → 솔버 → 후처리 단계 표시줄을 추가했습니다. 각 단계가 미실행·최신·오래됨·실행 중·실패 중 어느 상태인지 보여 주고, 누르면 해당 탭으로 이동합니다.",

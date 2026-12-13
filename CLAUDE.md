@@ -233,7 +233,11 @@ T₁은 `EIGENVALUEMODE` 테이블에서 회수 (`PARTICIPATIONVECTORMODE` 아�
 `closeSettings()` = 두 드로어 동시 닫기. `openSettings()` = `openMapi()` 별칭.
 
 ## 현재 빌드 버전
-MIDAS GEN NX 2026 (v2.1), Build **06/12/2026**.  
+**MIDAS GEN NX 2027 (v1.1), Build 12/07/2026** (`/config/VER` BUILD 2026.12.07, VERSION 9.8.5) — 2026-12-13 전체 라이브 재검증.
+- TW 사무 10층(臺北一區)은 2026 v2.1 때 값과 전 항목 동일(T₁ 2.191s, V 16,082→15,261 kN, η 1.505/1.548, 변위각 0.0084/0.0086, 비틀림 1.07/1.11, θ 0.069/0.073). SSEIS·SWIND USER TYPE 교차검증 PASS(0.3%/0.0%) — **GUI Auto Generate 없이 동작**(아래 Story Manager 절의 'GUI 선행 필수'는 2026 v2.1 기록). CN 사무 10층·KR 사무 10층·KR 아파트 15층(벽식, T₁ 0.768s) 정상, 층중량 Gen 과 0.0~0.1%.
+- **2027 변경 — 벽(WALL) 요소 + Story 정보 없음 = 해석 거부** `Story information has not been entered` → `actBuildFrame` 이 벽이 있으면 `storyData` 를 강제로 켬(편집 카드 스위치도 잠금, v3.16.1).
+- 2027 의 `STORY_SHEAR_FORCE_COEFFICIENT` 열 이름 변경(SDK 기록: 케이스 열 `Spectrum`, `Shear Force/X·Y`)은 앱 파싱에 영향 없음(CN 剪重比·KR C_m·TW η 정상).
+- 이전: MIDAS GEN NX 2026 (v2.1), Build 06/12/2026 — 이 문서의 '라이브' 기록 대부분의 기준.  
 도구 버전: **`package.json` version 이 단일 출처** — 헤더는 vite `define`(`__APP_VERSION__`·`__BUILD_DATE__` KST)로 자동 표시, 문자열 하드코딩 금지. 바닐라 시절 태그 v2.x·v1.2.1 과 겹치지 않게 React 판은 3.x부터. 0616·0617·0624 검증은 Gen NX 06/12 빌드 기준.
 - **버전업·릴리즈 노트 규칙 (2026-10-15, Rebar-repair 방식 이식)**: 사용자에게 보이는 변경을 푸시할 때마다 버전을 올리고 노트를 **같은 커밋**에 쓴다. 손으로 버전을 고치지 말 것.
   1. `npm run release -- minor|patch [--items N]` (기능 = minor, 결함·문구 = patch, major 는 사용자 지시 시만) → package.json(+lock) 버전, `src/data/releases.json` 맨 앞 `{version,date,time(KST),id,items}`, `src/data/releaseNotes.json` 에 ko·en·zh-TW·zh-CN 빈 노트 N개 생성.

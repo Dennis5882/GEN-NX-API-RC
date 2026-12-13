@@ -57,11 +57,11 @@ export function Segmented({ value, options, onChange, label }: {
 }
 
 /** 켜기/끄기 — 스위치 + 라벨 + 현재 상태(켬/끔) */
-export function SwitchRow({ checked, onChange, label }: { checked: boolean; onChange(v: boolean): void; label: ReactNode }) {
+export function SwitchRow({ checked, onChange, label, disabled }: { checked: boolean; onChange(v: boolean): void; label: ReactNode; disabled?: boolean }) {
   const id = useId()
   return (
-    <div className="flex items-center gap-[10px]">
-      <Switch id={id} checked={checked} onCheckedChange={onChange} />
+    <div className={cn('flex items-center gap-[10px]', disabled && 'opacity-60')}>
+      <Switch id={id} checked={checked} disabled={disabled} onCheckedChange={onChange} />
       <label htmlFor={id} className="cursor-pointer text-[.82rem] font-semibold text-[var(--cyan)]">{label}</label>
       <span className="text-[.72rem] text-[var(--muted)]">{checked ? t('pe_on') : t('pe_off')}</span>
     </div>
