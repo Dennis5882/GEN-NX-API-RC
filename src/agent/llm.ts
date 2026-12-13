@@ -1,12 +1,14 @@
 /* ════════════════════════════════════════════════════════════
    LLM MODE — Claude / Gemini / GPT / DeepSeek tool-use 루프.
    키는 브라우저에서 직접 공급자에 전송(메모리 보관만). Gemini 는 gSchema() 정규화 필요.
-   공급자별 제약(2026-10 공식 문서 확인):
-   - GPT: Chat Completions 도구호출은 gpt-6-luna 가 reasoning_effort 'none' 일 때만. gpt-6.1-sol 은 미지원 → 목록 제외.
-   - Gemini 3: 응답 part(thoughtSignature 포함)를 다음 요청에 그대로 재전송 → turn.raw 보존.
+   공급자별 제약(2026-10 공식 문서 확인, 모델 목록 2026-12-13 갱신):
+   - GPT: Chat Completions 도구호출은 gpt-6-luna 가 reasoning_effort 'none' 일 때만(문서 명시). gpt-6.3-astra·gpt-6.2-sol 은
+     'none' 이 없어 제외, gpt-6.1-terra 는 문서에 'Tool calling requires the Responses API' → 제외. gpt-6-astra 는 목록에서 사라짐.
+   - Gemini 3·4: 응답 part(thoughtSignature 포함)를 다음 요청에 그대로 재전송 → turn.raw 보존.
    - DeepSeek: thinking 기본 ON, assistant reasoning_content 를 모든 후속 요청에 재전송(누락 시 400).
 ════════════════════════════════════════════════════════════ */
 import { resetStage } from '../state/stageRun'
+import { stageStatus } from '../state/stage'
 import { actAnalyze, actDynamic } from '../actions/analysis'
 import { actAddBracing, actAddLoad, actBuildFrame, actModifySection, actResizeSubset, clearModel } from '../actions/model'
 import { actReview } from '../actions/review'
@@ -24,11 +26,11 @@ import { setCode, setTheme } from './session'
 /* 키 발급 안내 문구는 사전 prov_hint_<provider> */
 export const PROVIDERS: Record<Provider, { label: string; keyLabel: string; ph: string; models: string[]; def: string }> = {
   claude: { label: 'Claude', keyLabel: 'ANTHROPIC API KEY', ph: 'sk-ant-…',
-    models: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-fable-5-1'], def: 'claude-sonnet-5-5' },
+    models: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-fable-5-2'], def: 'claude-sonnet-5-5' },
   gemini: { label: 'Gemini', keyLabel: 'GOOGLE AI STUDIO API KEY', ph: 'AIza…',
-    models: ['gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-3.5-flash-lite'], def: 'gemini-3.8-flash' },
+    models: ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-3.5-flash-lite'], def: 'gemini-3.8-flash' },
   gpt: { label: 'GPT', keyLabel: 'OPENAI API KEY', ph: 'sk-…',
-    models: ['gpt-6-luna', 'gpt-6-astra'], def: 'gpt-6-luna' },
+    models: ['gpt-6-luna'], def: 'gpt-6-luna' },
   deepseek: { label: 'DeepSeek', keyLabel: 'DEEPSEEK API KEY', ph: 'sk-…',
     models: ['deepseek-flash', 'deepseek-v4-pro'], def: 'deepseek-flash' },
 }
@@ -133,7 +135,7 @@ function tools() {
   const sp = specProps()
   const none = { type: 'object', properties: {} }
   const list: { name: string; description: string; input_schema: any }[] = [
-    { name: 'build_frame', description: 'Build a NEW RC moment-frame model in Gen NX (clears the current model): nodes, columns, beams, connecting beams, fixed supports, materials/sections, floor dead+live loads (SDL + slab self-weight), and — if seismic/wind .on — static story forces and code load combinations.',
+    { name: 'build_frame', description: 'Build a NEW RC model in Gen NX (clears the current model): moment frame, optionally with a shear-wall core (core.on) or as a bearing-wall (wall-type) structure (bearing.on) — nodes, columns, beams, walls, connecting beams, fixed supports, materials/sections, floor dead+live loads (SDL + slab self-weight), and — if seismic/wind .on — static story forces and code load combinations.',
       input_schema: { type: 'object', properties: sp, required: ['stories'] } },
     { name: 'update_spec', description: 'Change parameters of the EXISTING model and rebuild it with the merged spec (e.g. stories, floor height, material, slab thickness, turn seismic/wind on or change their inputs). Section-only changes should use modify_section / resize_subset instead (no rebuild).',
       input_schema: { type: 'object', properties: sp } },
@@ -148,7 +150,7 @@ function tools() {
     { name: 'run_analysis', description: 'Run linear static analysis and fetch reaction / displacement / beam-force tables.', input_schema: none },
     { name: 'run_dynamic', description: 'Eigenvalue (modal) analysis; with rs=true also response-spectrum analysis using the code spectrum, code RS scaling (TW 3.2/3.3 base-shear adjustment, CN minimum shear-weight ratio, KR KDS 41 17 00 7.3.3.5 Cm = 0.85V/V_t when V_t < 0.85V — drift is checked without Cm), and — when RS is the primary method (TW ≥50 m or ≥15 stories; CN >40 m; KR per 7.1: category C ≥70 m/≥21 stories or irregular ≥20 m/≥6 stories, category D ≥70 m or irregular >20 m/>5 stories) — seismic combinations switched to RSX/RSY. Ends with review indicators when the code has them. Needs a built model with seismic on.',
       input_schema: { type: 'object', properties: { rs: { type: 'boolean', description: 'include response spectrum (default true)' } } } },
-    { name: 'review_indicators', description: 'Recompute code review indicators from Gen NX story tables, each vs its code limit — CN (审图指标): height class, 抗震等级, concrete grade, drift ratio, shear-weight ratio, torsional displacement ratio, effective mass, period ratio; KR (KDS 41 17 00): seismic design category, system height limit, analysis method, story drift Cd·δe/IE, torsional irregularity H-1, effective mass, RS scaling Cm. Available only for codes that define them (currently CN, KR). Needs run_dynamic first.', input_schema: none },
+    { name: 'review_indicators', description: 'Recompute code review indicators from Gen NX story tables, each vs its code limit — TW (耐震規範): drift ratio ≤0.005 (2.16.1), torsional irregularity 1.2, soft/extreme-soft story, weight irregularity 150%, P-Δ θ (2.13), analysis method (3.1), effective mass ≥90% (3.5), RS scaling (3.3); CN (审图指标): height class, 抗震等级, concrete grade, drift ratio, shear-weight ratio, torsional displacement ratio, effective mass, period ratio; KR (KDS 41 17 00): seismic design category, system height limit, analysis method, story drift Cd·δe/IE, torsional irregularity H-1, effective mass, RS scaling Cm. Available for TW, CN and KR. Needs run_dynamic first.', input_schema: none },
     { name: 'get_result', description: 'Summarize a computed result and open it in the Results tab.', input_schema: { type: 'object', properties: { which: { type: 'string', enum: ['disp', 'react', 'force'] } }, required: ['which'] } },
     { name: 'get_status', description: 'Current model summary: spec, sections, load cases, edits, design code, analysis state.', input_schema: none },
     { name: 'set_design_code', description: `Switch the design code for NEW models (an existing model keeps its own code). ${CODE_IDS.map(id => `${id} = ${PROFILES[id].designCode}`).join(', ')}.`,
@@ -174,12 +176,12 @@ function tools() {
         loadcase: { type: 'string' },
       }, required: ['which'] } },
     { name: 'get_dynamic', description: 'Modal / response-spectrum summary of the last run_dynamic: T1, periods and mass participation per mode, RS scaling and checks.', input_schema: none },
-    { name: 'get_review', description: 'Return the current review-indicator table (CN 审图指标 / KR KDS checks): item, direction, value, limit, status, governing story, clause.', input_schema: none },
+    { name: 'get_review', description: 'Return the current review-indicator table (TW 耐震規範 / CN 审图指标 / KR KDS checks): item, direction, value, limit, status, governing story, clause.', input_schema: none },
     { name: 'set_theme', description: 'Change the web UI colour theme.', input_schema: { type: 'object', properties: { theme: { type: 'string', enum: [...THEMES], description: 'navy = black/navy dark (default), light = white/navy, cyber = cyan dark' } }, required: ['theme'] } },
     { name: 'clear_model', description: 'Delete all model data in Gen NX.', input_schema: none },
-    { name: 'verify_seismic_sseis', description: 'QA only (TW/USER TYPE): feed our static seismic story forces into Gen NX db/SSEIS and compare its story shear / overturning / accidental torsion with ours. Does not change analysis loads. Needs stories registered via Gen GUI "Auto Generate Story Data". Not supported for CN.', input_schema: none },
+    { name: 'verify_seismic_sseis', description: 'QA only (TW/KR, USER TYPE): feed our static seismic story forces into Gen NX db/SSEIS and compare its story shear / overturning / accidental torsion with ours. Does not change analysis loads. Needs a model built with story data (default). Not supported for CN.', input_schema: none },
     { name: 'verify_story_weight', description: 'QA only: compare our seismic story weights with Gen NX model-derived story weights.', input_schema: none },
-    { name: 'verify_swind', description: 'QA only (TW/USER TYPE): feed our static wind story forces into Gen NX db/SWIND and compare. Needs Gen GUI "Auto Generate Story Data". Not supported for CN.', input_schema: none },
+    { name: 'verify_swind', description: 'QA only (TW/KR, USER TYPE): feed our static wind story forces into Gen NX db/SWIND and compare. Needs a model built with story data (default). Not supported for CN.', input_schema: none },
   ]
   return list
 }
@@ -194,8 +196,13 @@ const CODE_BRIEF: Record<CodeId, string> = {
 function system(): string {
   const prof = profile(), d = DEFAULT_SPEC
   const m = S.model, sp = m.spec
+  const sv = stageStatus(S.stage)
+  const stale = sv.solve === 'stale' || sv.solve === 'failed'
+    ? ` ANALYSIS ${sv.solve === 'failed' ? 'FAILED' : 'STALE'}: the model changed after the last successful analysis (or it failed) — results and review values below are outdated; say so and re-run the analysis before quoting numbers.`
+    : sv.post === 'stale' ? ' Review indicators are STALE (analysis re-run since) — call review_indicators before quoting them.' : ''
+  const walls = sp ? [sp.core?.on && 'shear-wall core', sp.bearing?.on && 'bearing walls'].filter(Boolean).join(' + ') : ''
   const model = m.nodes.length && sp
-    ? `Current model: code ${sp.code || prof.id}, ${sp.buildings} tower(s) × ${sp.stories} stories, ${sp.colName}/${sp.beamName}, ${sp.matName}, seismic ${sp.seismic?.on ? 'ON' : 'off'}, wind ${sp.wind?.on ? 'ON' : 'off'}; static results ${S.results.react ? 'available' : 'none'}; dynamic ${m.dynamic ? (m.dynamic.rs ? 'eigen + RS done' : 'eigen done') : 'not run'}; review ${S.review ? 'available' : 'none'}. Gen NX ${S.connected ? 'connected' : 'NOT connected'}.`
+    ? `Current model: code ${sp.code || prof.id}, ${sp.buildings} tower(s) × ${sp.stories} stories, ${sp.colName}/${sp.beamName}${walls ? `, ${walls}` : ''}, ${sp.matName}, seismic ${sp.seismic?.on ? 'ON' : 'off'}, wind ${sp.wind?.on ? 'ON' : 'off'}; static results ${S.results.react ? 'available' : 'none'}; dynamic ${m.dynamic ? (m.dynamic.rs ? 'eigen + RS done' : 'eigen done') : 'not run'}; review ${S.review ? 'available' : 'none'}.${stale} Gen NX ${S.connected ? 'connected' : 'NOT connected'}.`
     : `No model yet. Gen NX ${S.connected ? 'connected' : 'NOT connected (tools that touch Gen NX will fail — tell the user to connect via ⚙ first)'}.`
   return `You are a structural engineering agent that builds, edits and analyzes RC frame models in MIDAS Gen NX through tools. Act — call tools rather than describing what you would do.
 
@@ -204,10 +211,10 @@ ${model}
 
 Defaults when unspecified: ${d.buildings} towers, ${d.stories} stories, ${d.bayX}×${d.bayY} bays, ${d.spanX}×${d.spanY} mm spans, 1F ${d.h1} / typical ${d.hTyp} mm, columns ${d.colH}×${d.colB}, beams ${d.beamB}×${d.beamH} (B×H), material ${prof.defaultMat}, slab 150 mm. If the user names a building type (residential/apartment, office, retail/commercial, hospital, school) pass bldgType — it supplies realistic spans, heights, sections, uses and podium. Seismic weight w0 blank = derived from the model dead load (members + slab + SDL), which matches the dynamic-analysis mass.
 
-Typical workflow: build_frame (seismic.on / wind.on when lateral loads are wanted) → run_analysis → run_dynamic (rs=true) → review_indicators (CN, KR). When the user asks for "응답스펙트럼/反应谱/反應譜/response spectrum" use run_dynamic rs=true; for "审图/审查指标/심사 지표/review" use review_indicators; for a different design code use set_design_code before building.
+Typical workflow: build_frame (seismic.on / wind.on when lateral loads are wanted) → run_analysis → run_dynamic (rs=true) → review_indicators (TW, CN, KR). When the user asks for "응답스펙트럼/反应谱/反應譜/response spectrum" use run_dynamic rs=true; for "审图/审查指标/심사 지표/review" use review_indicators; for a different design code use set_design_code before building.
 Editing an existing model: never call build_frame. Sections → modify_section / resize_subset; loads → add_load; bracing → add_bracing; anything else (stories, heights, material, slab, seismic/wind inputs) → update_spec. Floors are 1-based. After an edit, offer to re-run analysis. If unsure of the state call get_status.
 WEB UI CONTROL (works without Gen NX): propose_model shows a confirmation card + 3D preview (prefer it when Gen NX is not connected or the user wants to preview first; confirm_build builds it); set_view controls the 3D camera (iso/front/side/top), zoom and visible groups; show_results / query_results open and read result tables (answer numeric questions such as "max reaction", "displacement of node 51", "top 5 column axial forces" with query_results instead of guessing); get_dynamic / get_review return modal and review data; set_theme changes colours; show_panel switches panels.
-QA tools verify_seismic_sseis / verify_swind work only for TW (USER TYPE) and need Gen's GUI "Auto Generate Story Data" first; verify_story_weight is informational.
+QA tools verify_seismic_sseis / verify_swind work for TW and KR (USER TYPE, not CN); with Gen NX 2027 they need no GUI step. If one reports that no stories are registered, the model was built without story data — suggest rebuilding with it. verify_story_weight is informational.
 
 Reply concisely in the user's language with correct structural terminology — Korean (구조, 골조, 기둥, 보, 단면, 하중, 부재력, 변위, 반력, 가새, 스팬, 층, 응답스펙트럼, 층간변위각), English, Traditional Chinese for Taiwan (結構, 構架, 柱, 梁, 斷面, 載重, 桿件內力, 位移, 反力, 斜撐, 跨距, 樓層, 反應譜, 層間變位角), or Simplified Chinese for mainland China (结构, 框架, 柱, 梁, 截面, 荷载, 构件内力, 位移, 支座反力, 斜撑, 跨度, 楼层, 反应谱, 层间位移角, 剪重比). State key parameters you used. Units: mm, N (kN for story forces).`
 }

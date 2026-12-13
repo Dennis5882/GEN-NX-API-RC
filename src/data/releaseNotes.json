@@ -4,25 +4,33 @@
       "코어나 내력벽이 있는 모델은 Story Data 를 자동으로 켭니다. Gen NX 2027 은 층 정보 없이 벽 모델을 해석하지 않아 해석이 실패하던 문제를 막고, 편집 카드에서는 이유와 함께 스위치를 잠급니다.",
       "활동 로그의 API 실패 표시에 HTML 태그가 글자 그대로 보이던 문제를 고쳤습니다.",
       "코어나 내력벽이 있는 모델에서 Story 정보 입력이 실패하면, 생성 성공으로 넘어가 해석 단계에서야 실패하던 대신 생성 단계에서 이유와 함께 멈춥니다.",
-      "채팅에 표시되는 Gen NX 오류 문구에 꺾쇠(<, >) 같은 문자가 있어도 화면이 깨지지 않습니다."
+      "채팅에 표시되는 Gen NX 오류 문구에 꺾쇠(<, >) 같은 문자가 있어도 화면이 깨지지 않습니다.",
+      "AI 모델 목록을 최신으로 바꿨습니다: Gemini 4(Hydrogen·Neon·Carbon)와 Claude Fable 5.2 를 추가하고, 더 이상 제공되지 않는 GPT·Gemini 모델은 뺐습니다.",
+      "AI 모드가 앱 기능을 더 정확히 압니다: 대만 기준 검토 지표 지원, Gen NX 2027 에서 SSEIS·SWIND 검증에 화면 작업이 필요 없다는 점, 코어·내력벽 모델을 인식하고, 모델을 고친 뒤 다시 해석하지 않은 결과는 오래된 값이라고 알려 줍니다."
     ],
     "en": [
       "Story Data is now turned on automatically for models with a core or bearing walls. Gen NX 2027 does not analyse wall models without story data, so analysis used to fail; the edit card now locks the switch and explains why.",
       "Fixed API failure entries in the activity log showing raw HTML tags.",
       "When writing story data fails for a model with a core or bearing walls, the build now stops with the reason instead of appearing to succeed and failing later at analysis.",
-      "Gen NX error messages shown in the chat no longer break the display when they contain characters such as < or >."
+      "Gen NX error messages shown in the chat no longer break the display when they contain characters such as < or >.",
+      "Updated the AI model list: added Gemini 4 (Hydrogen, Neon, Carbon) and Claude Fable 5.2, and removed GPT and Gemini models that are no longer offered.",
+      "AI mode now knows the app better: it supports Taiwan review indicators, knows SSEIS/SWIND checks need no GUI step in Gen NX 2027, recognises core and bearing-wall models, and warns that results are outdated when the model changed after the last analysis."
     ],
     "zh-TW": [
       "含核心或承重牆的模型會自動開啟 Story Data。Gen NX 2027 在沒有樓層資料時不分析牆模型，先前會導致分析失敗；編輯卡會鎖定該開關並說明原因。",
       "修正活動紀錄中 API 失敗訊息直接顯示 HTML 標籤的問題。",
       "含核心或承重牆的模型若寫入樓層資料失敗，會在建立階段說明原因並停止，不再看似建立成功、到分析時才失敗。",
-      "聊天中顯示的 Gen NX 錯誤訊息即使含有 <、> 等字元，畫面也不會錯亂。"
+      "聊天中顯示的 Gen NX 錯誤訊息即使含有 <、> 等字元，畫面也不會錯亂。",
+      "更新 AI 模型清單：新增 Gemini 4（Hydrogen、Neon、Carbon）與 Claude Fable 5.2，移除已不再提供的 GPT、Gemini 模型。",
+      "AI 模式更準確掌握程式功能：支援台灣規範檢核指標、了解 Gen NX 2027 進行 SSEIS·SWIND 驗證無需畫面操作、可辨識核心與承重牆模型，並在模型修改後尚未重新分析時提醒結果已過時。"
     ],
     "zh-CN": [
       "含核心筒或承重墙的模型会自动开启 Story Data。Gen NX 2027 在没有楼层数据时不分析墙模型，此前会导致分析失败；编辑卡会锁定该开关并说明原因。",
       "修正活动日志中 API 失败信息直接显示 HTML 标签的问题。",
       "含核心筒或承重墙的模型若写入楼层数据失败，会在建立阶段说明原因并停止，不再看似建立成功、到分析时才失败。",
-      "聊天中显示的 Gen NX 错误信息即使含有 <、> 等字符，界面也不会错乱。"
+      "聊天中显示的 Gen NX 错误信息即使含有 <、> 等字符，界面也不会错乱。",
+      "更新 AI 模型列表：新增 Gemini 4（Hydrogen、Neon、Carbon）和 Claude Fable 5.2，移除已不再提供的 GPT、Gemini 模型。",
+      "AI 模式更准确掌握程序功能：支持台湾规范审查指标、了解 Gen NX 2027 进行 SSEIS·SWIND 验证无需界面操作、可识别核心筒与承重墙模型，并在模型修改后尚未重新分析时提醒结果已过时。"
     ]
   },
   "v3_16_0": {

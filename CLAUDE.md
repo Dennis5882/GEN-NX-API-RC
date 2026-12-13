@@ -212,6 +212,7 @@ T₁은 `EIGENVALUEMODE` 테이블에서 회수 (`PARTICIPATIONVECTORMODE` 아�
 
 ### LLM 도구·프롬프트 (2026-10-12, `src/agent/llm.ts`)
 - **`tools()`·`system()` 은 요청마다 현재 프로필에서 생성** — build_frame/update_spec 의 `seismic`·`wind` 스키마 = 프로필 `fields`(키·라벨·단위·select 선택지·기본값), `matName` enum = 프로필 재료 카탈로그, 시스템 프롬프트 = 기준 요약(`CODE_BRIEF`) + 현재 모델·연결 상태. 기준/필드 추가 시 LLM 쪽 수정 불필요(`CODE_BRIEF` 한 줄만).
+- **시스템 프롬프트에 단계 상태 반영(2026-12-13)**: `stageStatus(S.stage)` 가 해석 오래됨·실패 / 심사 지표 오래됨이면 경고 문장 추가(옛 결과를 최신처럼 인용 방지), 모델 요약에 코어·내력벽 표기. 검토 지표 설명에 TW 항목, SSEIS/SWIND 는 TW·KR·GUI 불필요(2027). Gemini 4-hydrogen·3.8-flash 실호출로 확인.
 - 도구 26 — Gen NX: build_frame·update_spec(스펙 병합 재생성)·modify_section·resize_subset·add_load·add_bracing·run_analysis·run_dynamic(rs)·review_indicators·get_result·get_status·set_design_code·clear_model·verify_*. 동적·심사 결과 HTML 은 채팅에 그대로 남기고 LLM 에는 평문.
 - **웹 UI 제어(Gen NX 불필요)**: propose_model(확인 카드+3D 미리보기)·confirm_build, set_view(카메라 iso/front/side/top·확대·표시 항목 — `S.view3d` 를 툴바 버튼과 공유, `View3D.setView`), show_results·query_results(결과 표를 kN·kN·m·mm 로 읽기 — 열 최대·상위 N·절점/요소·하중케이스 필터), get_dynamic·get_review, set_theme, show_panel.
 - 3D 뷰: 입면·평면 = 정투영(front/side 수평 시점, top 은 X 가로), 정투영 확대는 aspectratio 배율(Plotly 정투영은 카메라 거리 무시).
@@ -219,7 +220,8 @@ T₁은 `EIGENVALUEMODE` 테이블에서 회수 (`PARTICIPATIONVECTORMODE` 아�
 
 ### LLM 공급자 (2026-10 공식 문서 확인, `src/agent/llm.ts`)
 - 기본 모델: Claude `claude-sonnet-5-5` · Gemini `gemini-3.8-flash` · GPT `gpt-6-luna` · DeepSeek `deepseek-flash`.
-- **GPT**: Chat Completions 도구호출은 `gpt-6-luna` + `reasoning_effort:'none'`에서만. `gpt-6.1-sol`은 Chat Completions 도구호출 미지원 → 목록 제외. `gpt-6-astra`는 문서상 미확정.
+- **모델 목록 갱신(2026-12-13, 공식 문서 기준 — Gemini 3.8-flash·4-hydrogen·neon·carbon 은 앱 handleLLM 실호출로 도구 2개 연쇄·thoughtSignature 재전송 확인, Claude·GPT·DeepSeek 는 키 없어 미검증)**: Claude `claude-fable-5-1`→`5-2`, Gemini 4(`gemini-4-hydrogen`·`neon`·`carbon`, 정식) 추가·`gemini-3.1-pro-preview` 제외, GPT `gpt-6-astra` 제외(모델 목록에서 사라짐). 기본 모델은 그대로.
+- **GPT**: Chat Completions 도구호출은 `gpt-6-luna` + `reasoning_effort:'none'`에서만(문서 명시). `gpt-6.3-astra`·`gpt-6.2-sol`은 effort 'none' 없음, `gpt-6.1-terra`는 'Tool calling requires the Responses API' → 셋 다 제외. 최신 GPT 를 쓰려면 Responses API 전환 필요(차기).
 - **Gemini 3**: 응답 parts(thoughtSignature 포함)를 다음 요청에 원본 그대로 재전송(`turn.raw`).
 - **DeepSeek**: OpenAI 호환(`api.deepseek.com/chat/completions`), CORS 허용 확인. thinking 기본 ON → assistant `reasoning_content`를 모든 후속 요청에 재전송(누락 시 400, `turn.reasoning`).
 
